@@ -350,10 +350,11 @@ DJANGO_CONSENT_BANNER=1
 `DJANGO_NOINDEX=1` (or `DJANGO_DEBUG=1`) adds `noindex` and blocks the sitemap.
 Confirm the live site is indexable before requesting a recrawl.
 
-`DJANGO_SEASONAL_THEME` controls the date-driven overlays: `auto` is the
+`DJANGO_SEASONAL_THEME` controls the date-driven branding: `auto` is the
 production default (Christmas 1 December-6 January, Easter Palm Sunday-Easter
 Monday). Use `christmas` or `easter` to preview a theme, and `off` to disable
-seasonal styling. The overlays respect `prefers-reduced-motion`.
+seasonal styling. The animated page details respect `prefers-reduced-motion`;
+the seasonal logo and icon are still swapped in.
 
 Google Ads tracking, Consent Mode v2 and the campaign plan are documented in
 [`GOOGLE_ADS.md`](GOOGLE_ADS.md).

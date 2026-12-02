@@ -112,8 +112,8 @@ At minimum set:
 - `CSRF_TRUSTED_ORIGINS=https://castleforever.com,https://www.castleforever.com`
 - `DJANGO_SITE_URL=https://www.castleforever.com` (the canonical origin)
 - `DJANGO_NOINDEX=0` in production, `1` on staging or preview hosts
-- `DJANGO_SEASONAL_THEME=auto` for the date-driven Christmas/Easter overlays;
-  use `christmas`, `easter` or `off` to preview or disable them
+- `DJANGO_SEASONAL_THEME=auto` for the date-driven Christmas/Easter branding;
+  use `christmas`, `easter` or `off` to preview or disable it
 - `GOOGLE_SITE_VERIFICATION` once Search Console is set up
 - `GOOGLE_ANALYTICS_ID`, `GOOGLE_TAG_MANAGER_ID` or `GOOGLE_ADS_ID` for
   measurement; use GTM or the direct IDs, not both
@@ -128,10 +128,10 @@ Google Ads tracking and the market-by-market campaign plan are in
 `.env` is loaded by `config/settings.py`; real environment variables always
 take precedence over it.
 
-Seasonal overlays switch on their own: Christmas runs from 1 December to
-6 January, and Easter from Palm Sunday through Easter Monday. They only add
-light styling and a decorated logo, and are skipped automatically for
-`prefers-reduced-motion` visitors.
+Seasonal branding switches on its own: Christmas runs from 1 December to
+6 January, and Easter from Palm Sunday through Easter Monday. It swaps in the
+matching pre-made logo and footer icon, adds light styling, and skips the
+animated page details for `prefers-reduced-motion` visitors.
 
 ### Bucket access model
 

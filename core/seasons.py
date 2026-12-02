@@ -22,6 +22,23 @@ AUTO = "auto"
 OFF_VALUES = {"off", "none", "false", "0"}
 VALID_SEASONS = {CHRISTMAS, EASTER}
 
+# Pre-made seasonal brand artwork lives in static/images/brand. The navbar and
+# footer use the matching logo and icon for the active season.
+DEFAULT_BRAND_ASSETS = {
+    "logo": "images/brand/logo-alt.webp",
+    "icon": "images/brand/icon.webp",
+}
+SEASON_BRAND_ASSETS = {
+    CHRISTMAS: {
+        "logo": "images/brand/logo-santa-hat.webp",
+        "icon": "images/brand/icon-santa-hat.webp",
+    },
+    EASTER: {
+        "logo": "images/brand/logo-easter-eggs.webp",
+        "icon": "images/brand/icon-easter-eggs.webp",
+    },
+}
+
 
 def easter_sunday(year: int) -> date:
     """Return Easter Sunday for ``year`` (Gregorian calendar).
@@ -84,5 +101,11 @@ def current_season(today: date | None = None) -> str:
 
 
 def seasonal_theme(request) -> dict:
-    """Expose the active season to every template (see ``base/layout.html``)."""
-    return {"SEASON": current_season()}
+    """Expose the active season and brand artwork to every template."""
+    season = current_season()
+    assets = SEASON_BRAND_ASSETS.get(season, DEFAULT_BRAND_ASSETS)
+    return {
+        "SEASON": season,
+        "SEASON_LOGO": assets["logo"],
+        "SEASON_ICON": assets["icon"],
+    }

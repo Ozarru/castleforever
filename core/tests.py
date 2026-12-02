@@ -1423,6 +1423,7 @@ class PublicPerformanceTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, "image-skeleton")
 
+    @override_settings(SEASONAL_THEME="off")
     def test_brand_images_use_small_webp_assets(self):
         response = self.client.get(reverse("base:home"))
 
@@ -1732,19 +1733,21 @@ class SeasonalThemeTests(TestCase):
         self.assertEqual(seasons.current_season(), "")
 
     @override_settings(SEASONAL_THEME="christmas")
-    def test_christmas_theme_adds_santa_hat_and_page_class(self):
+    def test_christmas_theme_uses_seasonal_brand_artwork_and_page_class(self):
         response = self.client.get(reverse("base:home"))
 
         self.assertContains(response, "season season-christmas")
-        self.assertContains(response, "season-logo-decoration--christmas")
+        self.assertContains(response, "images/brand/logo-santa-hat.webp")
+        self.assertContains(response, "images/brand/icon-santa-hat.webp")
         self.assertContains(response, "season-decor--christmas")
 
     @override_settings(SEASONAL_THEME="easter")
-    def test_easter_theme_adds_egg_and_page_class(self):
+    def test_easter_theme_uses_seasonal_brand_artwork_and_page_class(self):
         response = self.client.get(reverse("base:home"))
 
         self.assertContains(response, "season season-easter")
-        self.assertContains(response, "season-logo-decoration--easter")
+        self.assertContains(response, "images/brand/logo-easter-eggs.webp")
+        self.assertContains(response, "images/brand/icon-easter-eggs.webp")
         self.assertContains(response, "season-decor--easter")
 
     @override_settings(SEASONAL_THEME="off")
@@ -1753,5 +1756,10 @@ class SeasonalThemeTests(TestCase):
 
         self.assertNotContains(response, "season-christmas")
         self.assertNotContains(response, "season-easter")
-        self.assertNotContains(response, "season-logo-decoration")
         self.assertNotContains(response, "season-decor")
+        self.assertContains(response, "images/brand/logo-alt.webp")
+        self.assertContains(response, "images/brand/icon.webp")
+        self.assertNotContains(response, "logo-santa-hat")
+        self.assertNotContains(response, "logo-easter-eggs")
+        self.assertNotContains(response, "icon-santa-hat")
+        self.assertNotContains(response, "icon-easter-eggs")

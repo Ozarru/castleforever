@@ -1206,58 +1206,6 @@ body.season-easter .hero-overlay {
   background: linear-gradient(90deg, rgba(16, 27, 23, 0.72), rgba(120, 95, 125, 0.2));
 }
 
-/* The logo decoration is the one shared focal point of both themes. */
-.season-logo {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-.season-logo-decoration {
-  position: absolute;
-  z-index: 2;
-  display: block;
-  pointer-events: none;
-  transform-origin: 50% 100%;
-}
-
-.season-logo-decoration svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.22));
-}
-
-.season-logo-decoration--christmas {
-  width: 42px;
-  height: 30px;
-  top: -17px;
-  left: 0;
-  animation: cf-season-sway 7s ease-in-out infinite;
-}
-
-.season-logo-decoration--easter {
-  width: 20px;
-  height: 26px;
-  top: -14px;
-  left: 2px;
-  animation: cf-season-bob 6s ease-in-out infinite;
-}
-
-.season-logo--footer .season-logo-decoration--christmas {
-  width: 23px;
-  height: 17px;
-  top: -9px;
-  left: -2px;
-}
-
-.season-logo--footer .season-logo-decoration--easter {
-  width: 12px;
-  height: 16px;
-  top: -8px;
-  left: -1px;
-}
-
 /* Sparse page-wide details, only where there is room beside the content. */
 .season-decor {
   position: fixed;
@@ -1345,16 +1293,6 @@ body.season-easter .hero-overlay {
   animation-delay: -4s;
 }
 
-@keyframes cf-season-sway {
-  0%,
-  100% {
-    transform: rotate(-8deg);
-  }
-  50% {
-    transform: rotate(-2deg);
-  }
-}
-
 @keyframes cf-season-bob {
   0%,
   100% {
@@ -1384,7 +1322,6 @@ body.season-easter .hero-overlay {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .season-logo-decoration,
   .season-decor__item {
     animation: none !important;
   }
