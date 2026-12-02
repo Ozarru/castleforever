@@ -1737,18 +1737,22 @@ class SeasonalThemeTests(TestCase):
         response = self.client.get(reverse("base:home"))
 
         self.assertContains(response, "season season-christmas")
-        self.assertContains(response, "images/brand/logo-santa-hat.webp")
+        self.assertContains(response, "images/brand/logo-santa-hat-alt.webp")
         self.assertContains(response, "images/brand/icon-santa-hat.webp")
         self.assertContains(response, "season-decor--christmas")
+        self.assertContains(response, "season-nav-accent")
+        self.assertContains(response, "season-baubles")
 
     @override_settings(SEASONAL_THEME="easter")
     def test_easter_theme_uses_seasonal_brand_artwork_and_page_class(self):
         response = self.client.get(reverse("base:home"))
 
         self.assertContains(response, "season season-easter")
-        self.assertContains(response, "images/brand/logo-easter-eggs.webp")
+        self.assertContains(response, "images/brand/logo-easter-eggs-alt.webp")
         self.assertContains(response, "images/brand/icon-easter-eggs.webp")
         self.assertContains(response, "season-decor--easter")
+        self.assertNotContains(response, "season-nav-accent")
+        self.assertNotContains(response, "season-baubles")
 
     @override_settings(SEASONAL_THEME="off")
     def test_disabled_theme_renders_no_seasonal_markup(self):
@@ -1757,6 +1761,8 @@ class SeasonalThemeTests(TestCase):
         self.assertNotContains(response, "season-christmas")
         self.assertNotContains(response, "season-easter")
         self.assertNotContains(response, "season-decor")
+        self.assertNotContains(response, "season-nav-accent")
+        self.assertNotContains(response, "season-baubles")
         self.assertContains(response, "images/brand/logo-alt.webp")
         self.assertContains(response, "images/brand/icon.webp")
         self.assertNotContains(response, "logo-santa-hat")

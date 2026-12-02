@@ -30,11 +30,11 @@ DEFAULT_BRAND_ASSETS = {
 }
 SEASON_BRAND_ASSETS = {
     CHRISTMAS: {
-        "logo": "images/brand/logo-santa-hat.webp",
+        "logo": "images/brand/logo-santa-hat-alt.webp",
         "icon": "images/brand/icon-santa-hat.webp",
     },
     EASTER: {
-        "logo": "images/brand/logo-easter-eggs.webp",
+        "logo": "images/brand/logo-easter-eggs-alt.webp",
         "icon": "images/brand/icon-easter-eggs.webp",
     },
 }

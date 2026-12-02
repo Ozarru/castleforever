@@ -1,0 +1,489 @@
+{% if SEASON == "christmas" %} 
+{% comment %} CastleForever Christmas navbar
+decoration. Pure CSS ornaments with realistic metallic finishes and independent
+pendulum animations. {% endcomment %}
+
+<div class="season-nav-accent" aria-hidden="true">
+  <div class="season-baubles">
+    <span class="season-bauble season-bauble--1 season-bauble--red">
+      <span class="season-bauble__string"></span>
+      <span class="season-bauble__cap"></span>
+      <span class="season-bauble__ball">
+        <span class="season-bauble__snowflake">❄</span>
+      </span>
+    </span>
+
+    <span class="season-bauble season-bauble--2 season-bauble--gold">
+      <span class="season-bauble__string"></span>
+      <span class="season-bauble__cap"></span>
+      <span class="season-bauble__ball">
+        <span class="season-bauble__ribbon"></span>
+      </span>
+    </span>
+
+    <span class="season-bauble season-bauble--3 season-bauble--green">
+      <span class="season-bauble__string"></span>
+      <span class="season-bauble__cap"></span>
+      <span class="season-bauble__ball">
+        <span class="season-bauble__stars">✦</span>
+      </span>
+    </span>
+
+    <span class="season-bauble season-bauble--4 season-bauble--red">
+      <span class="season-bauble__string"></span>
+      <span class="season-bauble__cap"></span>
+      <span class="season-bauble__ball">
+        <span class="season-bauble__snowflake">❄</span>
+      </span>
+    </span>
+
+    <span class="season-bauble season-bauble--5 season-bauble--gold">
+      <span class="season-bauble__string"></span>
+      <span class="season-bauble__cap"></span>
+      <span class="season-bauble__ball">
+        <span class="season-bauble__glitter"></span>
+      </span>
+    </span>
+
+    <span class="season-bauble season-bauble--6 season-bauble--green">
+      <span class="season-bauble__string"></span>
+      <span class="season-bauble__cap"></span>
+      <span class="season-bauble__ball">
+        <span class="season-bauble__ribbon"></span>
+      </span>
+    </span>
+
+    <span class="season-bauble season-bauble--7 season-bauble--red">
+      <span class="season-bauble__string"></span>
+      <span class="season-bauble__cap"></span>
+      <span class="season-bauble__ball">
+        <span class="season-bauble__stars">✧</span>
+      </span>
+    </span>
+  </div>
+</div>
+
+<style>
+  /* =========================================================
+   CASTLEFOREVER — CHRISTMAS NAVBAR
+   ========================================================= */
+
+  .season-nav-accent {
+    --christmas-gold: #dccba7;
+    --christmas-red: #a51020;
+    --christmas-green: #21382e;
+
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 20;
+
+    /* background: linear-gradient(
+      90deg,
+      #8b0d19,
+      #dccba7 25%,
+      #a51020 50%,
+      #dccba7 75%,
+      #8b0d19
+    ); */
+
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+
+    pointer-events: none;
+    overflow: visible;
+    user-select: none;
+  }
+
+  .season-baubles {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 0;
+    overflow: visible;
+  }
+
+  /* =========================================================
+   ORNAMENT STRUCTURE
+   ========================================================= */
+
+  .season-bauble {
+    --size: 36px;
+    --length: 30px;
+    --position: 50%;
+    --duration: 4s;
+    --delay: 0s;
+    --swing: 8deg;
+
+    position: absolute;
+    top: 0;
+    left: calc(var(--position) - var(--size) / 2);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: var(--size);
+
+    transform-origin: 50% 0;
+    animation: christmas-swing var(--duration) ease-in-out var(--delay) infinite
+      alternate;
+
+    will-change: transform;
+  }
+
+  /* Golden hanging thread */
+
+  .season-bauble__string {
+    display: block;
+    width: 1px;
+    height: var(--length);
+
+    background: linear-gradient(90deg, #91713c, #f5e4bc, #b39a67);
+
+    box-shadow: 1px 0 1px rgba(0, 0, 0, 0.12);
+  }
+
+  /* Metallic ornament cap */
+
+  .season-bauble__cap {
+    position: relative;
+    display: block;
+
+    width: 34%;
+    height: calc(var(--size) * 0.16);
+    min-height: 5px;
+
+    border-radius: 2px 2px 0 0;
+
+    background: repeating-linear-gradient(
+      90deg,
+      #96723b 0,
+      #e9d3a3 2px,
+      #b48c4d 4px
+    );
+
+    border-top: 1px solid #f3e2b8;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  }
+
+  .season-bauble__cap::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+
+    width: 5px;
+    height: 5px;
+
+    border: 1px solid #c4a36b;
+    border-radius: 50%;
+
+    transform: translateX(-50%);
+  }
+
+  /* =========================================================
+   REALISTIC SPHERICAL FINISH
+   ========================================================= */
+
+  .season-bauble__ball {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: var(--size);
+    height: var(--size);
+
+    border-radius: 50%;
+    overflow: hidden;
+    isolation: isolate;
+
+    background:
+      radial-gradient(
+        ellipse at 27% 19%,
+        rgba(255, 255, 255, 0.85) 0%,
+        rgba(255, 255, 255, 0.25) 13%,
+        transparent 32%
+      ),
+      radial-gradient(
+        ellipse at 75% 85%,
+        var(--reflection) 0%,
+        transparent 35%
+      ),
+      radial-gradient(
+        circle at 35% 30%,
+        var(--light) 0%,
+        var(--body) 42%,
+        var(--shadow) 82%,
+        var(--edge) 100%
+      );
+
+    box-shadow:
+      inset 1px 1px 2px rgba(255, 255, 255, 0.22),
+      inset -3px -4px 7px rgba(0, 0, 0, 0.28),
+      0 4px 7px rgba(0, 0, 0, 0.18);
+  }
+
+  /* Glass reflection */
+
+  .season-bauble__ball::before {
+    content: "";
+    position: absolute;
+    top: 9%;
+    left: 15%;
+
+    width: 28%;
+    height: 13%;
+
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+
+    transform: rotate(-35deg);
+    filter: blur(1px);
+    z-index: 3;
+  }
+
+  /* Reflected ambient light */
+
+  .season-bauble__ball::after {
+    content: "";
+    position: absolute;
+    inset: 7%;
+
+    border-radius: 50%;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+
+    transform: rotate(-25deg);
+    z-index: 3;
+  }
+
+  /* =========================================================
+   COLOR VARIANTS
+   ========================================================= */
+
+  .season-bauble--red {
+    --light: #f05b60;
+    --body: #b81024;
+    --shadow: #69000c;
+    --edge: #340007;
+    --reflection: rgba(255, 112, 95, 0.3);
+  }
+
+  .season-bauble--green {
+    --light: #57a78a;
+    --body: #07604a;
+    --shadow: #00382b;
+    --edge: #001e17;
+    --reflection: rgba(135, 210, 165, 0.25);
+  }
+
+  .season-bauble--gold {
+    --light: #fff1d0;
+    --body: #dccba7;
+    --shadow: #a2864f;
+    --edge: #705126;
+    --reflection: rgba(255, 235, 175, 0.45);
+  }
+
+  /* =========================================================
+   DECORATIVE PATTERNS
+   ========================================================= */
+
+  .season-bauble__snowflake {
+    position: relative;
+    z-index: 2;
+
+    font-family: Georgia, serif;
+    font-size: calc(var(--size) * 0.65);
+    line-height: 1;
+
+    color: #f5dca6;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+
+    transform: rotate(12deg);
+  }
+
+  .season-bauble__stars {
+    position: relative;
+    z-index: 2;
+
+    font-size: calc(var(--size) * 0.62);
+    line-height: 1;
+    color: #f5dca6;
+
+    text-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.25),
+      8px -9px 0 rgba(245, 220, 166, 0.4),
+      -8px 9px 0 rgba(245, 220, 166, 0.4);
+  }
+
+  .season-bauble__ribbon {
+    position: absolute;
+    top: 34%;
+    left: -15%;
+
+    width: 130%;
+    height: 30%;
+
+    background: linear-gradient(
+      180deg,
+      rgba(255, 239, 196, 0.7),
+      rgba(220, 203, 167, 0.15),
+      rgba(173, 137, 71, 0.5)
+    );
+
+    border-top: 1px solid #f6e4b9;
+    border-bottom: 1px solid #f6e4b9;
+
+    transform: rotate(-25deg);
+  }
+
+  .season-bauble__glitter {
+    position: absolute;
+    inset: 0;
+
+    background-image:
+      radial-gradient(circle, rgba(255, 255, 255, 0.8) 0.6px, transparent 1px),
+      radial-gradient(circle, rgba(128, 92, 30, 0.45) 0.5px, transparent 1px);
+
+    background-size:
+      5px 7px,
+      7px 5px;
+    background-position:
+      0 0,
+      3px 4px;
+
+    opacity: 0.65;
+  }
+
+  /* =========================================================
+   INDIVIDUAL ORNAMENT CONFIGURATIONS
+   ========================================================= */
+
+  .season-bauble--1 {
+    --position: 5%;
+    --size: 34px;
+    --length: 24px;
+    --duration: 3.2s;
+    --delay: -0.5s;
+    --swing: 9deg;
+  }
+
+  .season-bauble--2 {
+    --position: 19%;
+    --size: 27px;
+    --length: 43px;
+    --duration: 4.2s;
+    --delay: -1.7s;
+    --swing: 7deg;
+  }
+
+  .season-bauble--3 {
+    --position: 33%;
+    --size: 36px;
+    --length: 18px;
+    --duration: 3.7s;
+    --delay: -2.3s;
+    --swing: 10deg;
+  }
+
+  .season-bauble--4 {
+    --position: 50%;
+    --size: 42px;
+    --length: 48px;
+    --duration: 4.5s;
+    --delay: -0.9s;
+    --swing: 6deg;
+  }
+
+  .season-bauble--5 {
+    --position: 67%;
+    --size: 30px;
+    --length: 23px;
+    --duration: 3.6s;
+    --delay: -2.8s;
+    --swing: 8deg;
+  }
+
+  .season-bauble--6 {
+    --position: 81%;
+    --size: 36px;
+    --length: 38px;
+    --duration: 4.1s;
+    --delay: -1.4s;
+    --swing: 7deg;
+  }
+
+  .season-bauble--7 {
+    --position: 95%;
+    --size: 28px;
+    --length: 16px;
+    --duration: 3.3s;
+    --delay: -2s;
+    --swing: 9deg;
+  }
+
+  /* =========================================================
+   PENDULUM ANIMATION
+   ========================================================= */
+
+  @keyframes christmas-swing {
+    from {
+      transform: rotate(calc(-1 * var(--swing)));
+    }
+
+    to {
+      transform: rotate(var(--swing));
+    }
+  }
+
+  /* =========================================================
+   RESPONSIVE BEHAVIOR
+   ========================================================= */
+
+  @media (max-width: 768px) {
+    .season-bauble--2,
+    .season-bauble--4,
+    .season-bauble--6 {
+      display: none;
+    }
+
+    .season-bauble--1 {
+      --position: 8%;
+      --size: 25px;
+      --length: 18px;
+    }
+
+    .season-bauble--3 {
+      --position: 36%;
+      --size: 22px;
+      --length: 28px;
+    }
+
+    .season-bauble--5 {
+      --position: 64%;
+      --size: 24px;
+      --length: 16px;
+    }
+
+    .season-bauble--7 {
+      --position: 92%;
+      --size: 25px;
+      --length: 24px;
+    }
+  }
+
+  /* Accessibility */
+
+  @media (prefers-reduced-motion: reduce) {
+    .season-bauble {
+      animation: none;
+      transform: none;
+      will-change: auto;
+    }
+  }
+</style>
+{% endif %}

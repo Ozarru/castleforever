@@ -1180,9 +1180,9 @@ body.season-easter {
   background-attachment: fixed;
 }
 
-body.season-christmas header > div:first-child {
+/* body.season-christmas header > div:first-child {
   box-shadow: inset 0 3px 0 #b3261e, inset 0 6px 0 #d5c19b;
-}
+} */
 
 body.season-christmas footer {
   border-top: 3px solid #b3261e;
