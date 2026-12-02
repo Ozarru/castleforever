@@ -3,7 +3,10 @@
   <div class="max-w-7xl mx-auto px-6 lg:px-10 py-16 grid gap-12 md:grid-cols-2 lg:grid-cols-4">
     <div>
       <div class="flex items-base gap-">
-        <img class="h-8 w-auto" src="{% static 'images/brand/icon.webp' %}" width="320" height="213" loading="lazy" decoding="async" alt="">
+        <span class="season-logo season-logo--footer">
+          <img class="h-8 w-auto" src="{% static 'images/brand/icon.webp' %}" width="320" height="213" loading="lazy" decoding="async" alt="">
+          {% include "shared/seasonal_logo.html" %}
+        </span>
         <h3 class="font-display text-3xl text-white">Castle<span class="text-[#d5c19b]">Forever.</span></h3>
       </div>
       <p class="mt-4 text-sm leading-7 text-white/60">{% trans "Extraordinary estates, considered arrivals, and thoughtful payment approaches for celebrations to remember." %}</p>
@@ -46,18 +49,25 @@
         <li><a href="tel:{{ SITE_PHONE_TEL }}" class="hover:text-white transition">{{ SITE_PHONE }}</a></li>
         <li>{% trans "Mon - Fri, 09:00 - 18:00 CET" %}</li>
       </ul>
-      <div class="mt-6 flex gap-4 text-xs uppercase tracking-widest">
-        <a href="#" class="hover:text-white transition">{% trans "TikTok" %}</a>
-        <a href="#" class="hover:text-white transition">{% trans "Instagram" %}</a>
-        <a href="#" class="hover:text-white transition">{% trans "Pinterest" %}</a>
-      </div>
+      {% if SITE_SOCIALS %}
+        <div class="mt-6 flex flex-wrap gap-4 text-xs uppercase tracking-widest">
+          {% for social in SITE_SOCIALS %}
+            <a
+              href="{{ social.url }}"
+              class="hover:text-white transition"
+              target="_blank"
+              rel="noopener noreferrer"
+            >{{ social.label }}</a>
+          {% endfor %}
+        </div>
+      {% endif %}
     </div>
   </div>
 
   <div class="border-t border-white/10">
     <div class="max-w-7xl mx-auto px-6 lg:px-10 py-6 flex flex-col md:flex-row justify-between gap-3 text-[11px] text-white/40">
-      <span>© <span id="footer-year"></span> CastleForever. {% trans "All rights reserved." %}</span>
-      <div class="flex justify-between items-center gap-4">
+      <span>© {% now "Y" %} CastleForever. {% trans "All rights reserved." %}</span>
+      <div class="flex flex-wrap justify-between items-center gap-4">
         <form action="{% url 'set_language' %}" method="post" class="flex items-center gap-2">
           {% csrf_token %}
           <input name="next" type="hidden" value="{{ request.path }}">
@@ -70,16 +80,17 @@
             {% endfor %}
           </select>
         </form>
+        {% if CONSENT_BANNER %}
+          <button type="button" data-consent-open class="border border-white/20 text-white/60 text-[11px] px-2 py-1 hover:text-white transition">{% trans "Cookie settings" %}</button>
+        {% endif %}
         <button type="button" id="theme-toggle" class="border border-white/20 text-white/60 text-[11px] px-2 py-1 hover:text-white transition" aria-label="Toggle theme">🌙</button>
       </div>
-      <span>{% trans "Concept prototype" %} · {% trans "France · Italy · Spain · Germany" %}</span>
+      <span>{% trans "Destination wedding estate planning across Europe" %}</span>
     </div>
   </div>
 
   <script>
     (function () {
-      var y = document.getElementById('footer-year');
-      if (y) y.textContent = new Date().getFullYear();
       var btn = document.getElementById('theme-toggle');
       function sync() {
         var dark = document.documentElement.classList.contains('dark');

@@ -43,15 +43,34 @@ SITE_NAME = _env("DJANGO_SITE_NAME", "CastleForever")
 SITE_EMAIL = _env("DJANGO_SITE_EMAIL", "hello@castleforever.com")
 SITE_PHONE = _env("DJANGO_SITE_PHONE", "+33 0 11 22 33 44")
 
+# Optional public social profiles. Empty values are hidden in the footer and
+# omitted from the Organization schema, so no dead "#" links are published.
+SITE_SOCIALS = [
+    {"label": "Instagram", "url": _env("DJANGO_INSTAGRAM_URL")},
+    {"label": "TikTok", "url": _env("DJANGO_TIKTOK_URL")},
+    {"label": "Pinterest", "url": _env("DJANGO_PINTEREST_URL")},
+]
+SITE_SOCIALS = [item for item in SITE_SOCIALS if item["url"]]
+
 # Optional tracking IDs. Nothing is emitted until these are configured.
 GOOGLE_SITE_VERIFICATION = _env("GOOGLE_SITE_VERIFICATION")
 GOOGLE_ANALYTICS_ID = _env("GOOGLE_ANALYTICS_ID")
 GOOGLE_TAG_MANAGER_ID = _env("GOOGLE_TAG_MANAGER_ID")
 GOOGLE_ADS_ID = _env("GOOGLE_ADS_ID")
 GOOGLE_ADS_CONVERSION_LABEL = _env("GOOGLE_ADS_CONVERSION_LABEL")
+GOOGLE_ADS_CONVERSION_VALUE = _env("GOOGLE_ADS_CONVERSION_VALUE", "0")
+GOOGLE_ADS_CONVERSION_CURRENCY = _env("GOOGLE_ADS_CONVERSION_CURRENCY", "EUR")
+
+# Consent Mode v2. The banner is shown only when a tracking ID is configured.
+# Set DJANGO_CONSENT_BANNER=0 for regions where consent is not required.
+CONSENT_BANNER = _env_bool("DJANGO_CONSENT_BANNER", True)
 
 # Keep staging and local environments out of the index by default.
 NOINDEX = _env_bool("DJANGO_NOINDEX", DEBUG)
+
+# Seasonal public-site overlays: "auto" infers Christmas/Easter from the date.
+# Use "christmas", "easter" to preview a theme, or "off" to disable it.
+SEASONAL_THEME = _env("DJANGO_SEASONAL_THEME", "auto").lower()
 
 # Render.com injects the public hostname of the service.
 RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
@@ -89,6 +108,7 @@ INSTALLED_APPS = [
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "core.middleware.CanonicalHostRedirectMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
@@ -111,6 +131,8 @@ TEMPLATES = [{
         "core.context_processors.static_versions",
         "core.context_processors.dashboard_notifications",
         "core.context_processors.seo",
+        "core.context_processors.tracking",
+        "core.seasons.seasonal_theme",
     ]},
 }]
 WSGI_APPLICATION = "config.wsgi.application"

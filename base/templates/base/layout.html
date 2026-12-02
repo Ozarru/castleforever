@@ -70,7 +70,9 @@
     </script>
   </head>
 
-  <body class="min-h-screen flex flex-col font-sans text-ink">
+  <body class="min-h-screen flex flex-col font-sans text-ink{% if SEASON %} season season-{{ SEASON }}{% endif %}">
+    {% include "shared/seasonal_decor.html" %}
+
     {% if GOOGLE_TAG_MANAGER_ID %}
       <noscript>
         <iframe
@@ -119,6 +121,7 @@
     <!-- FOOTER -->
 
     {% include "shared/footer.html" %}
+    {% include "shared/consent_banner.html" %}
 
     <script src="{% static 'app.js' %}" defer></script>
     {% block scripts %}{% endblock %}

@@ -1,0 +1,35 @@
+{% if SEASON == "christmas" %}
+  <span class="season-logo-decoration season-logo-decoration--christmas" aria-hidden="true">
+    <svg viewBox="0 0 64 48" role="presentation" focusable="false">
+      <path
+        d="M7 38c-1-9 6-18 17-25 8-5 15-7 20-7 4 0 5 3 2 6-8 7-13 16-14 26Z"
+        fill="#b3261e"
+      />
+      <path
+        d="M5 34c0-3 2-5 5-5h32c4 0 6 3 6 7s-2 7-6 7H10c-3 0-5-2-5-5Z"
+        fill="#f8f6f0"
+      />
+      <circle cx="47" cy="8" r="7" fill="#f8f6f0" />
+    </svg>
+  </span>
+{% elif SEASON == "easter" %}
+  <span class="season-logo-decoration season-logo-decoration--easter" aria-hidden="true">
+    <svg viewBox="0 0 40 52" role="presentation" focusable="false">
+      <ellipse cx="20" cy="29" rx="14" ry="20" fill="#e7c6d8" />
+      <path
+        d="M8 23h24M10 32h20M12 41h16"
+        stroke="#a9c3b0"
+        stroke-width="3.2"
+        stroke-linecap="round"
+      />
+      <path
+        d="M14 12c2 2 3 5 3 9"
+        stroke="#ffffff"
+        stroke-opacity=".55"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </svg>
+  </span>
+{% endif %}

@@ -179,7 +179,7 @@
           {% trans "Where dreams come to life." %}
         </h2>
         <p class="text-sm leading-7 text-ink/60">
-        {% blocktrans trimmed %}Four extraordinary destinations, blending
+        {% blocktrans trimmed %}Five extraordinary destinations, blending
         timeless architecture, enchanting landscapes, and unforgettable
         celebrations.{% endblocktrans %}
         </p>
@@ -196,121 +196,36 @@
     </div>
 
     <div class="grid md:grid-cols-2 gap-5">
-      <a
-        href="{% url 'catalog:estates' %}?country=FR"
-        class="photo-wrap image-skeleton group relative h-[450px] overflow-hidden"
-      >
-        <img decoding="async"
-          class="photo h-full w-full object-cover"
-          src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=85"
-          alt="Prestigious estate in France"
-          loading="lazy"
-        />
+      {% for destination in destinations %}
+        <a
+          href="{% url 'base:destination-detail' destination.slug %}"
+          class="photo-wrap image-skeleton group relative h-[450px] overflow-hidden"
+        >
+          <img decoding="async"
+            class="photo h-full w-full object-cover"
+            src="{{ destination.image }}"
+            alt="{{ destination.headline }}"
+            loading="lazy"
+          />
 
-        <div
-          class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"
-        ></div>
+          <div
+            class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"
+          ></div>
 
-        <div class="absolute bottom-8 left-8 text-white">
-          <p class="eyebrow mb-3 text-white/75">
-            {% trans "Castles & gardens" %}
-          </p>
+          <div class="absolute bottom-8 left-8 text-white">
+            <p class="eyebrow mb-3 text-white/75">
+              {{ destination.eyebrow }}
+            </p>
 
-          <h3 class="font-display text-5xl">{% trans "France" %}</h3>
+            <h3 class="font-display text-5xl">{{ destination.name }}</h3>
 
-          <p class="text-xs mt-3 tracking-widest">
-            {% trans "Explore destination" %}
-            <i class="fa-solid fa-arrow-right-long"></i>
-          </p>
-        </div>
-      </a>
-
-      <a
-        href="{% url 'catalog:estates' %}?country=IT"
-        class="photo-wrap image-skeleton group relative h-[450px] overflow-hidden"
-      >
-        <img decoding="async"
-          class="photo h-full w-full object-cover"
-          src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=900&q=85"
-          alt="Italian architecture"
-          loading="lazy"
-        />
-
-        <div
-          class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"
-        ></div>
-
-        <div class="absolute bottom-8 left-8 text-white">
-          <p class="eyebrow mb-3 text-white/75">
-            {% trans "Villas & romance" %}
-          </p>
-
-          <h3 class="font-display text-5xl">{% trans "Italy" %}</h3>
-
-          <p class="text-xs mt-3 tracking-widest">
-            {% trans "Explore destination" %}
-            <i class="fa-solid fa-arrow-right-long"></i>
-          </p>
-        </div>
-      </a>
-
-      <a
-        href="{% url 'catalog:estates' %}?country=ES"
-        class="photo-wrap image-skeleton group relative h-[450px] overflow-hidden"
-      >
-        <img decoding="async"
-          class="photo h-full w-full object-cover"
-          src="https://images.unsplash.com/photo-1509840841025-9088ba78a826?auto=format&fit=crop&w=900&q=85"
-          alt="Historic Spanish architecture"
-          loading="lazy"
-        />
-
-        <div
-          class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"
-        ></div>
-
-        <div class="absolute bottom-8 left-8 text-white">
-          <p class="eyebrow mb-3 text-white/75">
-            {% trans "Palaces & sunshine" %}
-          </p>
-
-          <h3 class="font-display text-5xl">{% trans "Spain" %}</h3>
-
-          <p class="text-xs mt-3 tracking-widest">
-            {% trans "Explore destination" %}
-            <i class="fa-solid fa-arrow-right-long"></i>
-          </p>
-        </div>
-      </a>
-
-      <a
-        href="{% url 'catalog:estates' %}?country=DE"
-        class="photo-wrap image-skeleton group relative h-[450px] overflow-hidden"
-      >
-        <img decoding="async"
-          class="photo h-full w-full object-cover"
-          src="https://images.unsplash.com/photo-1759955766386-01dba8a0ec49?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
-          alt="Historic German architecture"
-          loading="lazy"
-        />
-
-        <div
-          class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"
-        ></div>
-
-        <div class="absolute bottom-8 left-8 text-white">
-          <p class="eyebrow mb-3 text-white/75">
-            {% trans "Castles & gardens" %}
-          </p>
-
-          <h3 class="font-display text-5xl">{% trans "Germany" %}</h3>
-
-          <p class="text-xs mt-3 tracking-widest">
-            {% trans "Explore destination" %}
-            <i class="fa-solid fa-arrow-right-long"></i>
-          </p>
-        </div>
-      </a>
+            <p class="text-xs mt-3 tracking-widest">
+              {% trans "Explore destination" %}
+              <i class="fa-solid fa-arrow-right-long"></i>
+            </p>
+          </div>
+        </a>
+      {% endfor %}
     </div>
   </section>
 
@@ -386,9 +301,8 @@
       </div>
 
       <p class="mt-8 text-xs text-ink/50">
-        {% blocktrans trimmed %}The estates shown and prices listed are
-        illustrative for this demo version. Availability and bookings are not
-        confirmed.{% endblocktrans %}
+        {% blocktrans trimmed %}Guide prices, capacities and availability are
+        confirmed with each estate before a booking is made.{% endblocktrans %}
       </p>
     </div>
   </section>
@@ -760,9 +674,8 @@
           {% blocktrans trimmed %}Illustrative simulation only, with no interest
           or additional fees. Any payment schedule extending beyond the wedding
           date remains subject to an eligibility review, a signed agreement, and
-          compliance with applicable law. No financing solution is offered or
-          granted as part of this demonstration. Transport services must be paid
-          in full.{% endblocktrans %}
+          compliance with applicable law. This illustration is not a financing
+          offer. Transport services must be paid in full.{% endblocktrans %}
         </p>
       </div>
 
@@ -836,6 +749,10 @@
     <div class="mt-12 text-gold text-3xl">✳</div>
   </section>
 
+  <!-- FAQ -->
+
+  {% include "shared/faq.html" %}
+
   <!-- INQUIRY -->
 
   <section id="inquiry" class="bg-[#E8E2D5] py-16">
@@ -851,8 +768,8 @@
 
         <p class="mt-7 text-sm leading-8 text-ink/60 max-w-md">
           {% blocktrans trimmed %}Tell us about your vision and the celebration
-          you dream of. This demo will help you prepare your enquiry in your
-          messaging app.{% endblocktrans %}
+          you dream of. Share a few details and we will reply with the next
+          steps and a tailored shortlist.{% endblocktrans %}
         </p>
       </div>
 

@@ -11,6 +11,11 @@ SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 STATIC_PAGES = [
     ("/", "1.0", "daily"),
     ("/destinations/", "0.9", "weekly"),
+    ("/destinations/france/", "0.8", "monthly"),
+    ("/destinations/italy/", "0.8", "monthly"),
+    ("/destinations/spain/", "0.8", "monthly"),
+    ("/destinations/germany/", "0.8", "monthly"),
+    ("/destinations/portugal/", "0.8", "monthly"),
     ("/estates/", "0.9", "weekly"),
     ("/approach/", "0.7", "monthly"),
     ("/reviews/", "0.7", "monthly"),

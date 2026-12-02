@@ -1153,3 +1153,372 @@ html.dark .bg-\[\#d5c19b\],
 html.dark .bg-\[\#dccba7\] {
   color: var(--cf-forest);
 }
+
+/* Seasonal overlays ------------------------------------------------------ */
+/* core.seasons adds `season season-<slug>` to <body> only while Christmas or
+   Easter is active. Both themes are intentionally restrained: a tinted page
+   background, a slim accent on the header/footer, a decorated logo and a few
+   fixed details on large screens. */
+body.season-christmas {
+  background-image:
+    radial-gradient(circle at 12% 20%, rgba(165, 138, 90, 0.28) 0 1.6px, transparent 2.1px),
+    radial-gradient(circle at 72% 36%, rgba(165, 138, 90, 0.22) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 36% 78%, rgba(165, 138, 90, 0.2) 0 1.3px, transparent 1.9px),
+    radial-gradient(circle at 88% 88%, rgba(165, 138, 90, 0.24) 0 1.5px, transparent 2.1px),
+    linear-gradient(135deg, #fbf8f1 0%, #f3eee2 50%, #e7efe8 100%);
+  background-size: 130px 130px, 190px 190px, 160px 160px, 220px 220px, 100% 100%;
+  background-attachment: fixed;
+}
+
+body.season-easter {
+  background-image:
+    radial-gradient(ellipse 6px 8px at 30px 40px, rgba(185, 138, 165, 0.22) 0 60%, transparent 62%),
+    radial-gradient(ellipse 6px 8px at 140px 110px, rgba(169, 195, 176, 0.24) 0 60%, transparent 62%),
+    radial-gradient(ellipse 5px 7px at 85px 160px, rgba(213, 193, 155, 0.28) 0 60%, transparent 62%),
+    linear-gradient(135deg, #fbf8f2 0%, #f7f1f2 50%, #eef4ee 100%);
+  background-size: 200px 200px, 200px 200px, 200px 200px, 100% 100%;
+  background-attachment: fixed;
+}
+
+body.season-christmas header > div:first-child {
+  box-shadow: inset 0 3px 0 #b3261e, inset 0 6px 0 #d5c19b;
+}
+
+body.season-christmas footer {
+  border-top: 3px solid #b3261e;
+  box-shadow: inset 0 3px 0 #d5c19b;
+}
+
+body.season-christmas .hero-overlay {
+  background: linear-gradient(90deg, rgba(16, 27, 23, 0.75), rgba(91, 26, 24, 0.2));
+}
+
+body.season-easter header > div:first-child {
+  box-shadow: inset 0 3px 0 #c7a6c2, inset 0 6px 0 #a9c3b0;
+}
+
+body.season-easter footer {
+  border-top: 3px solid #c7a6c2;
+  box-shadow: inset 0 3px 0 #a9c3b0;
+}
+
+body.season-easter .hero-overlay {
+  background: linear-gradient(90deg, rgba(16, 27, 23, 0.72), rgba(120, 95, 125, 0.2));
+}
+
+/* The logo decoration is the one shared focal point of both themes. */
+.season-logo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.season-logo-decoration {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+}
+
+.season-logo-decoration svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.22));
+}
+
+.season-logo-decoration--christmas {
+  width: 42px;
+  height: 30px;
+  top: -17px;
+  left: 0;
+  animation: cf-season-sway 7s ease-in-out infinite;
+}
+
+.season-logo-decoration--easter {
+  width: 20px;
+  height: 26px;
+  top: -14px;
+  left: 2px;
+  animation: cf-season-bob 6s ease-in-out infinite;
+}
+
+.season-logo--footer .season-logo-decoration--christmas {
+  width: 23px;
+  height: 17px;
+  top: -9px;
+  left: -2px;
+}
+
+.season-logo--footer .season-logo-decoration--easter {
+  width: 12px;
+  height: 16px;
+  top: -8px;
+  left: -1px;
+}
+
+/* Sparse page-wide details, only where there is room beside the content. */
+.season-decor {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.season-decor__item {
+  position: absolute;
+  display: block;
+  opacity: 0.55;
+}
+
+.season-decor--christmas .season-decor__item {
+  background: #eadcb8;
+  clip-path: polygon(
+    50% 0%,
+    59% 41%,
+    100% 50%,
+    59% 59%,
+    50% 100%,
+    41% 59%,
+    0% 50%,
+    41% 41%
+  );
+  filter: drop-shadow(0 0 5px rgba(234, 220, 184, 0.55));
+  animation: cf-season-twinkle 5s ease-in-out infinite;
+}
+
+.season-decor__item--1 {
+  top: 16%;
+  left: 2.5%;
+  width: 18px;
+  height: 18px;
+}
+
+.season-decor__item--2 {
+  top: 46%;
+  right: 2.5%;
+  width: 12px;
+  height: 12px;
+  animation-delay: -2s;
+}
+
+.season-decor__item--3 {
+  bottom: 14%;
+  left: 2.5%;
+  width: 9px;
+  height: 9px;
+  animation-delay: -3.5s;
+}
+
+.season-decor--easter .season-decor__item {
+  border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%;
+  background:
+    linear-gradient(180deg, transparent 35%, rgba(255, 255, 255, 0.5) 36% 44%, transparent 45%),
+    linear-gradient(90deg, transparent 46%, rgba(255, 255, 255, 0.45) 47% 53%, transparent 54%),
+    linear-gradient(145deg, #e7c6d8, #c7a6c2);
+  box-shadow: inset -2px -3px 0 rgba(36, 59, 50, 0.08), 0 4px 10px rgba(36, 59, 50, 0.12);
+  animation: cf-season-bob 7s ease-in-out infinite;
+}
+
+.season-decor--easter .season-decor__item--1 {
+  top: 20%;
+  right: 2.5%;
+  width: 16px;
+  height: 21px;
+}
+
+.season-decor--easter .season-decor__item--2 {
+  top: 56%;
+  left: 2.5%;
+  width: 11px;
+  height: 15px;
+  animation-delay: -2.5s;
+}
+
+.season-decor--easter .season-decor__item--3 {
+  bottom: 12%;
+  right: 2.5%;
+  width: 9px;
+  height: 12px;
+  animation-delay: -4s;
+}
+
+@keyframes cf-season-sway {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(-2deg);
+  }
+}
+
+@keyframes cf-season-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-2px) rotate(1deg);
+  }
+}
+
+@keyframes cf-season-twinkle {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 1439px) {
+  .season-decor {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season-logo-decoration,
+  .season-decor__item {
+    animation: none !important;
+  }
+}
+
+/* Dark mode keeps the seasonal tint without fighting the stone palette. */
+html.dark body.season-christmas {
+  background: linear-gradient(135deg, #1c1917 0%, #1f2a24 50%, #2a211d 100%) !important;
+  background-attachment: fixed !important;
+}
+
+html.dark body.season-easter {
+  background: linear-gradient(135deg, #1c1917 0%, #241f24 50%, #1d2620 100%) !important;
+  background-attachment: fixed !important;
+}
+
+/* Google Consent Mode banner --------------------------------------------- */
+.cf-consent {
+  position: fixed;
+  z-index: 60;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.cf-consent[hidden] {
+  display: none;
+}
+
+.cf-consent__inner {
+  pointer-events: auto;
+  width: min(700px, 100%);
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--cf-cream);
+  color: var(--cf-forest);
+  border: 1px solid var(--cf-line);
+  box-shadow: 0 18px 50px rgba(15, 25, 20, 0.25);
+}
+
+.cf-consent__copy p {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+.cf-consent__copy p + p {
+  margin-top: 0.35rem;
+  color: rgba(36, 59, 50, 0.72);
+}
+
+.cf-consent__copy a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.cf-consent__title {
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.cf-consent__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cf-consent__button {
+  border: 1px solid var(--cf-forest);
+  background: var(--cf-forest);
+  color: var(--cf-cream);
+  padding: 0.65rem 1.1rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.cf-consent__button:hover {
+  background: var(--cf-gold);
+  border-color: var(--cf-gold);
+  color: var(--cf-forest);
+}
+
+.cf-consent__button--ghost {
+  background: transparent;
+  color: var(--cf-forest);
+  border-color: rgba(36, 59, 50, 0.3);
+}
+
+.cf-consent__button--ghost:hover {
+  background: transparent;
+  border-color: var(--cf-forest);
+  color: var(--cf-forest);
+}
+
+html.dark .cf-consent__inner {
+  background: #292524;
+  color: #f5f5f4;
+  border-color: #44403c;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .cf-consent__copy p + p {
+  color: rgba(245, 245, 244, 0.65);
+}
+
+html.dark .cf-consent__button {
+  background: #d5c19b;
+  border-color: #d5c19b;
+  color: #243b32;
+}
+
+html.dark .cf-consent__button--ghost {
+  background: transparent;
+  border-color: rgba(245, 245, 244, 0.3);
+  color: #f5f5f4;
+}
+
+html.dark .cf-consent__button--ghost:hover {
+  border-color: #f5f5f4;
+  color: #f5f5f4;
+}
+
+@media (min-width: 720px) {
+  .cf-consent__inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}

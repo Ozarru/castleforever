@@ -1,0 +1,31 @@
+{% load i18n %}
+{% if CONSENT_BANNER %}
+  <div
+    id="cf-consent"
+    class="cf-consent"
+    role="dialog"
+    aria-live="polite"
+    aria-label="{% trans 'Cookie settings' %}"
+    hidden
+  >
+    <div class="cf-consent__inner">
+      <div class="cf-consent__copy">
+        <p class="cf-consent__title">{% trans "Cookies and measurement" %}</p>
+        <p>
+          {% blocktrans trimmed %}We use optional cookies to measure visits and
+          improve our Google Ads campaigns. Essential cookies keep the site
+          working.{% endblocktrans %}
+          <a href="{% url 'base:cookies' %}">{% trans "Cookie policy" %}</a>
+        </p>
+      </div>
+      <div class="cf-consent__actions">
+        <button type="button" class="cf-consent__button cf-consent__button--ghost" data-consent="denied">
+          {% trans "Reject optional" %}
+        </button>
+        <button type="button" class="cf-consent__button" data-consent="granted">
+          {% trans "Accept" %}
+        </button>
+      </div>
+    </div>
+  </div>
+{% endif %}

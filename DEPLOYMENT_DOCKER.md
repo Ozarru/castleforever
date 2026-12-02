@@ -200,7 +200,10 @@ sudo certbot --nginx -d castleforever.com -d www.castleforever.com
 
 `deploy/nginx-docker.conf` proxies everything to Gunicorn (WhiteNoise handles
 static files) and forwards `X-Forwarded-Proto`, which Django uses for HTTPS
-redirects and secure cookies.
+redirects and secure cookies. It also redirects the bare domain to
+`https://www.castleforever.com` and uses a catch-all server block so a direct
+IP request or an unknown host cannot serve a stale default page. Make sure
+`/etc/nginx/sites-enabled/default` is removed.
 
 If stage and prod are on different servers, remove the server block that does
 not belong to that host. If you use Cloudflare or another load balancer for TLS,
@@ -320,3 +323,77 @@ paths continue to resolve.
 - [ ] `DJANGO_DEBUG=0` in production (staging may use `1` only behind access restrictions).
 - [ ] `DJANGO_ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` contain the real domains.
 - [ ] Regular `pg_dump` backups and bucket versioning are enabled.
+
+---
+
+## 10. SEO and search indexing
+
+Production must expose one canonical origin. This project defaults to
+`https://www.castleforever.com` via `DJANGO_SITE_URL`; the bare domain redirects
+to it at both Nginx and Django level.
+
+### Environment checks
+
+```env
+DJANGO_DEBUG=0
+DJANGO_NOINDEX=0
+DJANGO_SEASONAL_THEME=auto
+DJANGO_SITE_URL=https://www.castleforever.com
+DJANGO_ALLOWED_HOSTS=castleforever.com,www.castleforever.com
+CSRF_TRUSTED_ORIGINS=https://castleforever.com,https://www.castleforever.com
+GOOGLE_SITE_VERIFICATION=<token-from-search-console>
+GOOGLE_ADS_ID=AW-XXXXXXXXXX
+GOOGLE_ADS_CONVERSION_LABEL=XXXXXXXXXXXXXXXX
+DJANGO_CONSENT_BANNER=1
+```
+
+`DJANGO_NOINDEX=1` (or `DJANGO_DEBUG=1`) adds `noindex` and blocks the sitemap.
+Confirm the live site is indexable before requesting a recrawl.
+
+`DJANGO_SEASONAL_THEME` controls the date-driven overlays: `auto` is the
+production default (Christmas 1 December-6 January, Easter Palm Sunday-Easter
+Monday). Use `christmas` or `easter` to preview a theme, and `off` to disable
+seasonal styling. The overlays respect `prefers-reduced-motion`.
+
+Google Ads tracking, Consent Mode v2 and the campaign plan are documented in
+[`GOOGLE_ADS.md`](GOOGLE_ADS.md).
+
+### Verify redirects
+
+```bash
+curl -I http://castleforever.com
+# 301 -> https://www.castleforever.com/
+
+curl -I https://castleforever.com/
+# 301 -> https://www.castleforever.com/
+
+curl -I https://www.castleforever.com/
+# 200
+
+curl -s https://www.castleforever.com/robots.txt
+curl -s https://www.castleforever.com/sitemap.xml | head -40
+```
+
+The sitemap should list `/`, `/destinations/`, the five country guides,
+`/estates/`, legal pages and any published estate URLs. It must not list
+`/appointment/`, which is `noindex` by design.
+
+### Google Search Console
+
+1. Add a **Domain** property for `castleforever.com` and verify it with a DNS
+   TXT record. Add the `GOOGLE_SITE_VERIFICATION` token to `.env.prod` and
+   redeploy if you also use URL-prefix verification.
+2. Open **URL Inspection**, enter `https://www.castleforever.com/`, confirm the
+   canonical and rendered HTML, then choose **Request indexing**.
+3. Submit `https://www.castleforever.com/sitemap.xml` under **Sitemaps**.
+4. For the old `http://castleforever.com` result that showed an Nginx welcome
+   page, inspect that exact URL. Once it redirects correctly, use **Request
+   indexing**; if the stale snippet persists, use **Remove outdated content**
+   for that URL.
+5. Use **Page indexing → Not indexed** after a few days to catch canonical,
+   duplicate or soft-404 problems. The most common cause here is serving both
+   the bare and `www` hosts, which the redirects now prevent.
+
+Avoid running `seed_catalog` in production unless you intend to publish demo
+estates. Thin or placeholder pages should stay unpublished until they have real
+content.

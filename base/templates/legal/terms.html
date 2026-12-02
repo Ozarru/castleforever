@@ -1,10 +1,61 @@
 {% extends "base/layout.html" %}
 {% load static i18n %}
 {% block title %}{{ seo.title|default:SITE_NAME }}{% endblock %}
-{% block meta_description %}{{ seo.description|default:'CastleForever: exceptional wedding estates, exclusive services and unforgettable celebrations across Europe.' }}{% endblock %}
+{% block meta_description %}{{ seo.description }}{% endblock %}
 {% block content %}
-<main class="w-full max-w-4xl mx-auto px-6 py-16">
-  <h1 class="font-display text-5xl mb-6">{% trans "Terms of service" %}</h1>
-  <p class="text-gray-600 leading-7">{% trans "Use of this website is for demonstration purposes. Estate and vehicle listings are illustrative. Replace this text with your verified terms before launch." %}</p>
+<main class="w-full max-w-3xl mx-auto px-6 py-16 md:py-24">
+  <p class="eyebrow text-gold mb-4">{% trans "Legal" %}</p>
+  <h1 class="font-display text-5xl md:text-6xl mb-4">{% trans "Terms of service" %}</h1>
+  <p class="text-xs uppercase tracking-[.16em] text-ink/45 mb-10">{% trans "Last updated" %} {% now "F Y" %}</p>
+
+  <div class="space-y-8 text-sm leading-8 text-ink/70">
+    <section>
+      <h2 class="font-display text-2xl text-ink mb-3">{% trans "Using this website" %}</h2>
+      <p>
+        {% blocktrans trimmed %}This website presents wedding estates and related services
+        and lets you send enquiries. You agree to use it lawfully and not to submit
+        false, abusive or misleading information.{% endblocktrans %}
+      </p>
+    </section>
+
+    <section>
+      <h2 class="font-display text-2xl text-ink mb-3">{% trans "Estate information" %}</h2>
+      <p>
+        {% blocktrans trimmed %}Descriptions, images, capacities and guide prices are
+        provided to help you compare venues. They are indicative and may change.
+        Availability, final pricing, facilities and house rules are confirmed directly
+        with the estate before a booking is made.{% endblocktrans %}
+      </p>
+    </section>
+
+    <section>
+      <h2 class="font-display text-2xl text-ink mb-3">{% trans "Enquiries and agreements" %}</h2>
+      <p>
+        {% blocktrans trimmed %}Sending an enquiry does not reserve an estate or create a
+        binding booking. Any booking, payment schedule or service agreement is set out
+        in a separate written contract with the relevant party and remains subject to
+        availability, eligibility checks and applicable law.{% endblocktrans %}
+      </p>
+    </section>
+
+    <section>
+      <h2 class="font-display text-2xl text-ink mb-3">{% trans "Content and liability" %}</h2>
+      <p>
+        {% blocktrans trimmed %}The site content, branding and layout are protected by
+        applicable intellectual property rules. We take care to keep information
+        accurate, but we do not guarantee that every page is complete or current. To
+        the extent permitted by law, we are not liable for indirect losses arising from
+        reliance on indicative information.{% endblocktrans %}
+      </p>
+    </section>
+
+    <section>
+      <h2 class="font-display text-2xl text-ink mb-3">{% trans "Contact" %}</h2>
+      <p>
+        {% trans "Questions about these terms can be sent to" %}
+        <a href="mailto:{{ SITE_EMAIL }}" class="underline hover:text-gold">{{ SITE_EMAIL }}</a>.
+      </p>
+    </section>
+  </div>
 </main>
 {% endblock %}

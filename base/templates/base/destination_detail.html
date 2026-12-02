@@ -1,0 +1,177 @@
+{% extends "base/layout.html" %}
+{% load static i18n %}
+{% block title %}{{ seo.title|default:SITE_NAME }}{% endblock %}
+{% block meta_description %}{{ seo.description }}{% endblock %}
+{% block content %}
+<main>
+
+  <!-- DESTINATION HERO -->
+  <section class="relative min-h-[660px] flex items-end text-white overflow-hidden">
+    <img
+      class="absolute inset-0 h-full w-full object-cover"
+      src="{{ destination.image }}"
+      alt="{{ destination.headline }}"
+      loading="eager"
+      decoding="async"
+      fetchpriority="high"
+    />
+    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/45 to-black/25" aria-hidden="true"></div>
+
+    <div class="relative z-10 max-w-7xl w-full mx-auto px-6 lg:px-10 pb-16 pt-24">
+      <nav class="text-[10px] uppercase tracking-[.18em] text-white/60 mb-8" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'base:home' %}" class="hover:text-white transition">{% trans "Home" %}</a>
+        <span class="mx-2">/</span>
+        <a href="{% url 'base:destinations' %}" class="hover:text-white transition">{% trans "Destinations" %}</a>
+        <span class="mx-2">/</span>
+        <span class="text-white/85">{{ destination.name }}</span>
+      </nav>
+
+      <p class="eyebrow text-[#e4d4b3] mb-5">{{ destination.eyebrow }}</p>
+      <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl leading-[.98] max-w-4xl">
+        {{ destination.headline }}
+      </h1>
+      <p class="mt-7 max-w-2xl text-white/80 text-sm md:text-base font-light leading-8">
+        {{ destination.intro }}
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-2">
+        {% for region in destination.regions %}
+          <span class="border border-white/25 px-3 py-1.5 text-[10px] uppercase tracking-[.16em] text-white/75">
+            {{ region }}
+          </span>
+        {% endfor %}
+      </div>
+
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="#estates" class="btn bg-[#d5c19b] text-forest">
+          {% trans "View estates" %}
+          <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
+        </a>
+        <a href="{% url 'core:appointment' %}" class="btn border border-white/70 text-white">
+          {% trans "Book a private call" %}
+          <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY THIS DESTINATION -->
+  <section class="max-w-7xl mx-auto px-6 lg:px-10 py-16 md:py-24">
+    <div class="max-w-3xl">
+      <p class="eyebrow text-gold mb-4">{% trans "Why celebrate here" %}</p>
+      <h2 class="font-display text-4xl md:text-6xl leading-[1.08]">
+        {% blocktrans with name=destination.name %}Planning a wedding in {{ name }}{% endblocktrans %}
+      </h2>
+      <p class="mt-5 text-sm leading-8 text-ink/60">
+        {% trans "Use this guide to compare the character of each region, then browse the published estates below. We can confirm availability, capacities and guide prices for any venue that interests you." %}
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-px bg-[#d8d1c2] mt-12">
+      {% for highlight in destination.highlights %}
+        <article class="bg-[#F0EDE5] p-7 md:p-9">
+          <p class="font-display text-3xl text-gold">0{{ forloop.counter }}</p>
+          <h3 class="font-display text-2xl mt-5">{{ highlight.title }}</h3>
+          <p class="text-sm leading-7 text-ink/60 mt-3">{{ highlight.copy }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ESTATES -->
+  <section id="estates" class="bg-white border-t border-[#e8e4d9] py-16 md:py-24 scroll-mt-8">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="flex flex-col md:flex-row justify-between md:items-end gap-6 mb-10">
+        <div>
+          <p class="eyebrow text-gold mb-4">{% trans "The collection" %}</p>
+          <h2 class="font-display text-4xl md:text-6xl">
+            {% blocktrans with name=destination.name %}Estates in {{ name }}{% endblocktrans %}
+          </h2>
+        </div>
+        <a
+          href="{% url 'catalog:estates' %}?country={{ destination.code }}"
+          class="inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[.15em] border-b border-forest pb-1 hover:text-gold hover:border-gold transition"
+        >
+          {% trans "Filter the full collection" %}
+          <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      {% if destination_estates %}
+        <div class="grid md:grid-cols-3 gap-7">
+          {% for estate in destination_estates %}
+            {% include "shared/estate_card.html" %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="bg-[#F0EDE5] p-8 md:p-10 max-w-3xl">
+          <p class="font-display text-3xl">{% trans "Our collection here is being curated." %}</p>
+          <p class="mt-4 text-sm leading-7 text-ink/60">
+            {% blocktrans with name=destination.name %}We are adding verified estates in {{ name }}. Tell us your dates and guest count and we will share suitable options as they become available.{% endblocktrans %}
+          </p>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a href="{% url 'core:contact' %}?tab=request" class="btn bg-forest text-white">
+              {% trans "Tell us what you need" %}
+              <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
+            </a>
+            <a href="{% url 'core:appointment' %}" class="btn border border-forest text-ink">
+              {% trans "Book a private call" %}
+            </a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  {% include "shared/faq.html" %}
+
+  <!-- OTHER DESTINATIONS -->
+  <section class="bg-[#F0EDE5] border-t border-[#e8e4d9] py-16 md:py-20">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <p class="eyebrow text-gold mb-4">{% trans "Keep exploring" %}</p>
+      <h2 class="font-display text-4xl md:text-5xl">{% trans "Other destinations." %}</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-10">
+        {% for other in walk_of_destinations %}
+          <a
+            href="{% url 'base:destination-detail' other.slug %}"
+            class="photo-wrap image-skeleton group relative h-64 overflow-hidden"
+          >
+            <img
+              class="photo h-full w-full object-cover"
+              src="{{ other.image }}"
+              alt="{{ other.headline }}"
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" aria-hidden="true"></div>
+            <div class="absolute bottom-6 left-6 text-white">
+              <p class="eyebrow text-white/70 mb-2">{{ other.eyebrow }}</p>
+              <h3 class="font-display text-3xl">{{ other.name }}</h3>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="bg-forest text-white py-16 md:py-20">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10 grid lg:grid-cols-[1fr_auto] gap-8 items-center">
+      <div>
+        <p class="eyebrow text-[#d9c59d] mb-4">{% trans "Your turn" %}</p>
+        <h2 class="font-display text-4xl md:text-6xl leading-[1.08]">
+          {% blocktrans with name=destination.name %}Let's plan your {{ name }} celebration.{% endblocktrans %}
+        </h2>
+        <p class="mt-4 text-sm leading-7 text-white/65 max-w-xl">
+          {% trans "Share your preferred dates, guest count and budget. We will reply with a tailored shortlist and the practical next steps." %}
+        </p>
+      </div>
+      <a href="{% url 'core:appointment' %}" class="btn bg-[#d5c19b] text-forest">
+        {% trans "Book a private call" %}
+        <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
+      </a>
+    </div>
+  </section>
+</main>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% if SEASON %}
+  {% comment %}
+    Fixed, low-contrast seasonal details. Hidden on small screens and from
+    assistive technology; the theme's main styling lives in styles.css.
+  {% endcomment %}
+  <div class="season-decor season-decor--{{ SEASON }}" aria-hidden="true">
+    <span class="season-decor__item season-decor__item--1"></span>
+    <span class="season-decor__item season-decor__item--2"></span>
+    <span class="season-decor__item season-decor__item--3"></span>
+  </div>
+{% endif %}

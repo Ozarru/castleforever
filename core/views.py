@@ -8,14 +8,16 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_http_methods
 
 from accounts.forms import DashboardUserChangeForm, DashboardUserCreationForm
+from base.content import CONTACT_FAQS
 from catalog.models import Estate
+from .analytics import mark_conversion
 from .forms import AppointmentForm, BookingEnquiryForm, ContactInquiryForm, ServiceRequestForm
 from .marketing import RESULTS_YEAR, results_snapshot, testimonial_rating
 from .models import Appointment, ContactInquiry, ServiceRequest, Testimonial
-from .seo import graph_schema, page_seo, web_page_schema
+from .seo import faq_schema, graph_schema, page_seo, web_page_schema
 
 
-def _public_seo(title, description, path, *, page_type="website", schema=None, noindex=False):
+def _public_seo(title, description, path, *, page_type="website", schema=None, noindex=False, faqs=None):
     return page_seo(
         title,
         description,
@@ -24,6 +26,7 @@ def _public_seo(title, description, path, *, page_type="website", schema=None, n
         schema=graph_schema(
             web_page_schema(title, description, f"{settings.SITE_URL}{path}"),
             schema,
+            faq_schema(faqs or []),
         ),
     )
 
@@ -39,6 +42,7 @@ def booking_enquiry(request, slug):
         if request.user.is_authenticated:
             booking.user = request.user
         booking.save()
+        mark_conversion(request, "estate_enquiry")
         messages.success(request, "Your enquiry has been received. We will contact you about availability.")
         return redirect(estate.get_absolute_url())
     title = f"Enquire about {estate.name} | CastleForever"
@@ -70,6 +74,7 @@ def contact(request):
             enquiry_form = ContactInquiryForm(request.POST, prefix="enquiry")
             if enquiry_form.is_valid():
                 enquiry_form.save()
+                mark_conversion(request, "contact_enquiry")
                 messages.success(request, _("Thank you. Your message has been received."))
                 return redirect("/contact/?tab=enquiry")
         elif form_type == "request":
@@ -77,19 +82,27 @@ def contact(request):
             request_form = ServiceRequestForm(request.POST, prefix="request")
             if request_form.is_valid():
                 request_form.save()
+                mark_conversion(request, "service_request")
                 messages.success(request, _("Thank you. We have received your request."))
                 return redirect("/contact/?tab=request")
 
-    title = "Contact CastleForever | Wedding Estate Planning Enquiries"
+    title = "Contact CastleForever | Destination Wedding Estate Enquiries"
     description = (
         "Contact the CastleForever team to discuss your destination wedding, "
-        "request a service or arrange a consultation."
+        "request a tailored estate shortlist or arrange a private consultation."
     )
     return render(request, "core/contact.html", {
         "enquiry_form": enquiry_form,
         "request_form": request_form,
         "active_tab": active_tab,
-        "seo": _public_seo(title, description, "/contact/", page_type="ContactPage"),
+        "faqs": CONTACT_FAQS,
+        "seo": _public_seo(
+            title,
+            description,
+            "/contact/",
+            page_type="ContactPage",
+            faqs=CONTACT_FAQS,
+        ),
     })
 
 
@@ -161,6 +174,7 @@ def appointment(request):
     form = AppointmentForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         form.save()
+        mark_conversion(request, "appointment")
         messages.success(
             request,
             "Thank you. Your appointment request has been received  -  "

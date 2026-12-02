@@ -108,13 +108,30 @@ At minimum set:
 
 - `DJANGO_SECRET_KEY`  -  generate with
   `python3 -c "from django.core.management.utils import get_random_secret_key as k; print(k())"`
-- `DJANGO_ALLOWED_HOSTS=example.com,www.example.com`
-- `CSRF_TRUSTED_ORIGINS=https://example.com,https://www.example.com`
+- `DJANGO_ALLOWED_HOSTS=castleforever.com,www.castleforever.com`
+- `CSRF_TRUSTED_ORIGINS=https://castleforever.com,https://www.castleforever.com`
+- `DJANGO_SITE_URL=https://www.castleforever.com` (the canonical origin)
+- `DJANGO_NOINDEX=0` in production, `1` on staging or preview hosts
+- `DJANGO_SEASONAL_THEME=auto` for the date-driven Christmas/Easter overlays;
+  use `christmas`, `easter` or `off` to preview or disable them
+- `GOOGLE_SITE_VERIFICATION` once Search Console is set up
+- `GOOGLE_ANALYTICS_ID`, `GOOGLE_TAG_MANAGER_ID` or `GOOGLE_ADS_ID` for
+  measurement; use GTM or the direct IDs, not both
+- `GOOGLE_ADS_CONVERSION_LABEL` from the Google Ads conversion action
+- `DJANGO_CONSENT_BANNER=1` to keep optional storage denied until consent
+
+Google Ads tracking and the market-by-market campaign plan are in
+[`GOOGLE_ADS.md`](GOOGLE_ADS.md).
 - `DATABASE_URL`
 - `USE_S3_MEDIA=1` and the `S3_*` values for your provider
 
 `.env` is loaded by `config/settings.py`; real environment variables always
 take precedence over it.
+
+Seasonal overlays switch on their own: Christmas runs from 1 December to
+6 January, and Easter from Palm Sunday through Easter Monday. They only add
+light styling and a decorated logo, and are skipped automatically for
+`prefers-reduced-motion` visitors.
 
 ### Bucket access model
 
@@ -177,13 +194,15 @@ copying it (and the Nginx paths below).
 sudo cp deploy/nginx.conf /etc/nginx/sites-available/castleforever
 sudo ln -s /etc/nginx/sites-available/castleforever /etc/nginx/sites-enabled/castleforever
 sudo rm -f /etc/nginx/sites-enabled/default
-sudo nano /etc/nginx/sites-available/castleforever   # replace example.com
+sudo nano /etc/nginx/sites-available/castleforever   # confirm the domain
 sudo nginx -t
 sudo systemctl reload nginx
 ```
 
 The config already:
 
+- redirects the bare domain to `https://www.castleforever.com`
+- uses a catch-all server block so direct IP requests cannot serve a default page
 - passes `X-Forwarded-Proto` so Django's HTTPS redirect and cookies work
 - serves `/static/` from `/srv/castleforever/staticfiles/`
 - proxies `/healthz/` (used by `deploy/deploy.sh`)
@@ -197,19 +216,34 @@ the bucket/CDN.
 ## 9. HTTPS with Let's Encrypt
 
 ```bash
-sudo certbot --nginx -d example.com -d www.example.com
+sudo certbot --nginx -d castleforever.com -d www.castleforever.com
 sudo systemctl list-timers | grep certbot   # automatic renewal
 ```
 
 Then confirm:
 
 ```bash
-curl -I https://example.com/healthz/
+curl -I https://www.castleforever.com/healthz/
+curl -I https://castleforever.com/
+# 301 -> https://www.castleforever.com/
 ```
 
 Django also enforces HSTS and HTTPS redirects when `DJANGO_DEBUG=0`. If you
 need to debug over plain HTTP, temporarily set `DJANGO_SECURE_SSL_REDIRECT=0`
 and `DJANGO_HSTS_SECONDS=0`, then restart the service.
+
+### Search indexing
+
+1. Set `DJANGO_SITE_URL` to the single canonical origin and verify the bare
+   host redirects to it (Nginx and Django both enforce this).
+2. Add the domain to Google Search Console, verify it, and submit
+   `https://www.castleforever.com/sitemap.xml`.
+3. Use **URL Inspection → Request indexing** for the homepage and the new
+   destination guides. For the old `http://castleforever.com` result that showed
+   an Nginx welcome page, request indexing on the redirecting URL; use **Remove
+   outdated content** if the old snippet remains.
+4. Keep `DJANGO_NOINDEX=0` only on production. Staging and preview hosts should
+   remain `1` so they do not compete with the real site.
 
 ---
 

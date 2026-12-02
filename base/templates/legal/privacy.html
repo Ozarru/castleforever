@@ -1,10 +1,66 @@
 {% extends "base/layout.html" %}
 {% load static i18n %}
 {% block title %}{{ seo.title|default:SITE_NAME }}{% endblock %}
-{% block meta_description %}{{ seo.description|default:'CastleForever: exceptional wedding estates, exclusive services and unforgettable celebrations across Europe.' }}{% endblock %}
+{% block meta_description %}{{ seo.description }}{% endblock %}
 {% block content %}
-<main class="w-full max-w-4xl mx-auto px-6 py-16">
-  <h1 class="font-display text-5xl mb-6">{% trans "Privacy policy" %}</h1>
-  <p class="text-gray-600 leading-7">{% trans "This prototype stores enquiry details you submit (name, email, wedding date, guest count, message) to manage your request. We do not process payments or run production analytics in this demo. Replace this text with your verified legal policy before launch." %}</p>
+<main class="w-full max-w-3xl mx-auto px-6 py-16 md:py-24">
+  <p class="eyebrow text-gold mb-4">{% trans "Legal" %}</p>
+  <h1 class="font-display text-5xl md:text-6xl mb-4">{% trans "Privacy policy" %}</h1>
+  <p class="text-xs uppercase tracking-[.16em] text-ink/45 mb-10">{% trans "Last updated" %} {% now "F Y" %}</p>
+
+  <div class="space-y-8 text-sm leading-8 text-ink/70">
+    <section>
+      <h2 class="font-display text-2xl text-ink mb-3">{% trans "Information we collect" %}</h2>
+      <p>
+        {% blocktrans trimmed %}When you send an enquiry, request a shortlist or book a
+        consultation, we collect the details you choose to share: your name, email
+        address, telephone number, preferred dates, guest count, budget, destination
+        and any message you write. If you create an account, we also store the
+        credentials needed to secure it.{% endblocktrans %}
+      </p>
+    </section>
+
+    <section>
+      <h2 class="font-display text-2xl text-ink mb-3">{% trans "How we use it" %}</h2>
+      <p>
+        {% blocktrans trimmed %}We use your information to answer your enquiry, prepare a
+        shortlist of estates, coordinate viewings and manage your account. We may
+        contact you about the specific request you submitted. We do not sell your
+        personal information.{% endblocktrans %}
+      </p>
+    </section>
+
+    <section>
+      <h2 class="font-display text-2xl text-ink mb-3">{% trans "Sharing and retention" %}</h2>
+      <p>
+        {% blocktrans trimmed %}We share only the details needed to progress your request,
+        for example with an estate or a trusted supplier involved in your celebration.
+        We keep enquiry records only as long as needed for that purpose, for our
+        legitimate business records, or as required by law.{% endblocktrans %}
+      </p>
+    </section>
+
+    <section>
+      <h2 class="font-display text-2xl text-ink mb-3">{% trans "Your choices" %}</h2>
+      <p>
+        {% blocktrans trimmed %}You can ask us to access, correct or delete the personal
+        information you have shared, or to stop contacting you, by emailing{% endblocktrans %}
+        <a href="mailto:{{ SITE_EMAIL }}" class="underline hover:text-gold">{{ SITE_EMAIL }}</a>.
+        {% trans "We may need to keep limited records where the law requires it." %}
+      </p>
+    </section>
+
+    <section>
+      <h2 class="font-display text-2xl text-ink mb-3">{% trans "Cookies and analytics" %}</h2>
+      <p>
+        {% blocktrans trimmed %}The site uses essential cookies for security, sessions and
+        language preferences. Optional analytics or advertising tags use Google Consent
+        Mode and are only granted access to cookies and identifiers after you accept
+        them. See the{% endblocktrans %}
+        <a href="{% url 'base:cookies' %}" class="underline hover:text-gold">{% trans "cookie policy" %}</a>
+        {% trans "for more detail." %}
+      </p>
+    </section>
+  </div>
 </main>
 {% endblock %}

@@ -98,7 +98,25 @@ def page_seo(title, description, *, image=None, page_type="website", schema=None
 
 
 def graph_schema(*schemas):
-    items = [schema for schema in schemas if schema]
+    """Combine schema objects into one ``@graph``.
+
+    Nested graphs are flattened so a view can pass a reusable collection or
+    breadcrumb graph into the page-level ``graph_schema`` call without creating
+    an ``@graph`` inside an ``@graph``, which search engines cannot read as
+    separate entities.
+    """
+    items = []
+    for schema in schemas:
+        if not schema:
+            continue
+        if (
+            isinstance(schema, dict)
+            and set(schema) <= {"@context", "@graph"}
+            and isinstance(schema.get("@graph"), list)
+        ):
+            items.extend(schema["@graph"])
+        else:
+            items.append(schema)
     if not items:
         return None
     return {"@context": "https://schema.org", "@graph": items}
@@ -125,6 +143,31 @@ def breadcrumb_schema(items):
                 "item": absolute_url(path),
             }
             for position, (name, path) in enumerate(items, start=1)
+        ],
+    }
+
+
+def faq_schema(faqs):
+    """FAQPage schema for a list of ``(question, answer)`` pairs.
+
+    Only include this when the same questions and answers are visible on the
+    page; Google requires the structured data to match the rendered content.
+    """
+    items = [(question, answer) for question, answer in faqs if question and answer]
+    if not items:
+        return None
+    return {
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": strip_tags(str(question)),
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": strip_tags(str(answer)),
+                },
+            }
+            for question, answer in items
         ],
     }
 

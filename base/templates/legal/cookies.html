@@ -1,10 +1,57 @@
 {% extends "base/layout.html" %}
 {% load static i18n %}
 {% block title %}{{ seo.title|default:SITE_NAME }}{% endblock %}
-{% block meta_description %}{{ seo.description|default:'CastleForever: exceptional wedding estates, exclusive services and unforgettable celebrations across Europe.' }}{% endblock %}
+{% block meta_description %}{{ seo.description }}{% endblock %}
 {% block content %}
-<main class="w-full max-w-4xl mx-auto px-6 py-16">
-  <h1 class="font-display text-5xl mb-6">{% trans "Cookie policy" %}</h1>
-  <p class="text-gray-600 leading-7">{% trans "This prototype uses only essential session cookies for authentication. Replace this text with your verified cookie policy before launch." %}</p>
+<main class="w-full max-w-3xl mx-auto px-6 py-16 md:py-24">
+  <p class="eyebrow text-gold mb-4">{% trans "Legal" %}</p>
+  <h1 class="font-display text-5xl md:text-6xl mb-4">{% trans "Cookie policy" %}</h1>
+  <p class="text-xs uppercase tracking-[.16em] text-ink/45 mb-10">{% trans "Last updated" %} {% now "F Y" %}</p>
+
+  <div class="space-y-8 text-sm leading-8 text-ink/70">
+    <section>
+      <h2 class="font-display text-2xl text-ink mb-3">{% trans "Essential cookies" %}</h2>
+      <p>
+        {% blocktrans trimmed %}The site uses a small number of essential cookies for
+        security, login sessions, form protection and your language choice. These are
+        needed for the site to work and cannot be switched off through a banner.{% endblocktrans %}
+      </p>
+    </section>
+
+    <section>
+      <h2 class="font-display text-2xl text-ink mb-3">{% trans "Local preferences" %}</h2>
+      <p>
+        {% blocktrans trimmed %}Your light or dark theme choice is stored in your browser's
+        local storage rather than in a cookie. It stays on your device until you clear
+        your browser data.{% endblocktrans %}
+      </p>
+    </section>
+
+    <section>
+      <h2 class="font-display text-2xl text-ink mb-3">{% trans "Optional analytics and advertising" %}</h2>
+      <p>
+        {% blocktrans trimmed %}When analytics or advertising tags are configured, they
+        use Google Consent Mode. Optional cookies and identifiers stay denied until you
+        accept them, and rejecting keeps advertising and analytics storage off. These
+        tags help us measure visits and campaign performance. They are not used to sell
+        personal information.{% endblocktrans %}
+      </p>
+    </section>
+
+    <section>
+      <h2 class="font-display text-2xl text-ink mb-3">{% trans "Managing cookies" %}</h2>
+      <p>
+        {% blocktrans trimmed %}You can block or delete cookies in your browser settings.
+        Blocking essential cookies may prevent login, forms or language switching from
+        working correctly. Questions can be sent to{% endblocktrans %}
+        <a href="mailto:{{ SITE_EMAIL }}" class="underline hover:text-gold">{{ SITE_EMAIL }}</a>.
+      </p>
+      {% if CONSENT_BANNER %}
+        <button type="button" data-consent-open class="mt-5 border border-forest/25 px-4 py-2 text-xs uppercase tracking-[.16em] hover:border-gold hover:text-gold transition">
+          {% trans "Change cookie settings" %}
+        </button>
+      {% endif %}
+    </section>
+  </div>
 </main>
 {% endblock %}

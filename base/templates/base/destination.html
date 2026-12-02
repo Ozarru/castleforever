@@ -50,7 +50,46 @@
     </div>
   </section>
 
-  <section id="estate-types" class="max-w-7xl mx-auto px-6 lg:px-10 py-24 md:py-32">
+  <!-- COUNTRIES -->
+  <section id="countries" class="max-w-7xl mx-auto px-6 lg:px-10 py-16 md:py-24">
+    <div class="flex flex-col md:flex-row justify-between md:items-end gap-6 mb-10">
+      <div>
+        <p class="eyebrow text-gold mb-4">{% trans "Choose a country" %}</p>
+        <h2 class="font-display text-5xl md:text-7xl">{% trans "Five destinations, five moods." %}</h2>
+        <p class="mt-4 text-sm leading-7 text-ink/60 max-w-2xl">
+          {% trans "Open a destination guide for regional advice, planning notes and the estates we represent in each country." %}
+        </p>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% for destination in destinations %}
+        <a
+          href="{% url 'base:destination-detail' destination.slug %}"
+          class="photo-wrap image-skeleton group relative h-80 overflow-hidden"
+        >
+          <img
+            class="photo h-full w-full object-cover"
+            src="{{ destination.image }}"
+            alt="{{ destination.headline }}"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" aria-hidden="true"></div>
+          <div class="absolute bottom-6 left-6 text-white">
+            <p class="eyebrow text-white/70 mb-2">{{ destination.eyebrow }}</p>
+            <h3 class="font-display text-4xl">{{ destination.name }}</h3>
+            <p class="text-xs mt-3 tracking-widest">
+              {% trans "Read the guide" %}
+              <i class="fa-solid fa-arrow-right-long"></i>
+            </p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section id="estate-types" class="max-w-7xl mx-auto px-6 lg:px-10 py-24 md:py-32 border-t border-[#e8e4d9]">
     <div
       class="flex flex-col md:flex-row justify-between md:items-end gap-6 mb-12"
     >

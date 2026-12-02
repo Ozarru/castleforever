@@ -3,6 +3,7 @@ import html
 import io
 import json
 import re
+from datetime import date
 from xml.etree import ElementTree as ET
 
 from django.conf import settings
@@ -14,6 +15,7 @@ from django.utils import translation
 from openpyxl import load_workbook
 
 from catalog.models import Estate, EstateImage, Vehicle
+from core import seasons
 from core.data_transfer import DATASETS, XLSX_CONTENT_TYPE
 from core.marketing import marketing_snapshot, results_snapshot
 from core.models import (
@@ -1063,6 +1065,9 @@ class PublicSeoTests(TestCase):
             )
         }
         self.assertIn("https://example.test/", locations)
+        self.assertIn("https://example.test/destinations/", locations)
+        for slug in ("france", "italy", "spain", "germany", "portugal"):
+            self.assertIn(f"https://example.test/destinations/{slug}/", locations)
         self.assertIn("https://example.test/estates/", locations)
         self.assertIn("https://example.test/estates/chateau-seo/", locations)
         self.assertNotIn("https://example.test/estates/hidden-estate/", locations)
@@ -1083,6 +1088,7 @@ class PublicSeoTests(TestCase):
 
         self.assertNotContains(response, "googletagmanager.com")
         self.assertNotContains(response, "google-site-verification")
+        self.assertNotContains(response, 'id="cf-consent"')
 
     @override_settings(
         GOOGLE_SITE_VERIFICATION="verify-token",
@@ -1099,7 +1105,254 @@ class PublicSeoTests(TestCase):
         )
         self.assertContains(response, "googletagmanager.com/gtag/js?id=G-TEST")
         self.assertContains(response, 'gtag("config", "AW-TEST")')
+        self.assertContains(response, 'gtag("consent", "default"')
+        self.assertContains(response, 'id="cf-consent"')
+        self.assertNotContains(response, "AW-TEST/CONVERSION")
+
+
+@override_settings(
+    GOOGLE_ANALYTICS_ID="G-TEST",
+    GOOGLE_ADS_ID="AW-TEST",
+    GOOGLE_ADS_CONVERSION_LABEL="CONVERSION",
+    GOOGLE_ADS_CONVERSION_VALUE="25",
+    GOOGLE_ADS_CONVERSION_CURRENCY="eur",
+    CONSENT_BANNER=True,
+)
+class GoogleAdsConversionTests(TestCase):
+    def test_consent_default_denies_optional_storage_before_tags(self):
+        content = self.client.get(reverse("base:home")).content.decode()
+
+        self.assertIn('ad_storage: "denied"', content)
+        self.assertIn('ad_user_data: "denied"', content)
+        self.assertIn('ad_personalization: "denied"', content)
+        self.assertIn('analytics_storage: "denied"', content)
+        self.assertIn("wait_for_update: 500", content)
+        self.assertLess(
+            content.index('gtag("consent", "default"'),
+            content.index("googletagmanager.com/gtag/js"),
+        )
+        self.assertIn('data-consent="denied"', content)
+        self.assertIn('data-consent="granted"', content)
+
+    @override_settings(CONSENT_BANNER=False)
+    def test_consent_can_be_granted_by_default_without_a_banner(self):
+        content = self.client.get(reverse("base:home")).content.decode()
+
+        self.assertIn('ad_storage: "granted"', content)
+        self.assertNotIn('id="cf-consent"', content)
+
+    def test_valid_contact_enquiry_emits_conversion_once(self):
+        response = self.client.post(
+            reverse("core:contact"),
+            {
+                "form_type": "enquiry",
+                "enquiry-full_name": "Alice Example",
+                "enquiry-email": "alice@example.com",
+                "enquiry-subject": "A question",
+                "enquiry-message": "Do you have dates in June?",
+            },
+            follow=True,
+        )
+
+        self.assertContains(response, 'send_to: "AW-TEST/CONVERSION"')
+        self.assertContains(response, 'gtag("event", "generate_lead"')
+        self.assertContains(response, 'lead_type: "contact_enquiry"')
+        self.assertContains(response, "value: 25.00")
+        self.assertContains(response, 'currency: "EUR"')
+
+        follow_up = self.client.get(reverse("base:home"))
+        self.assertNotContains(follow_up, "AW-TEST/CONVERSION")
+
+    def test_valid_service_request_emits_conversion(self):
+        response = self.client.post(
+            reverse("core:contact"),
+            {
+                "form_type": "request",
+                "request-full_name": "Bob Example",
+                "request-email": "bob@example.com",
+                "request-phone": "+33 1 00 00 00 00",
+                "request-destination": "FR",
+                "request-event_type": "wedding",
+                "request-event_date": "2027-06-15",
+                "request-guest_count": "120",
+                "request-budget": "30000",
+                "request-needs": "We are looking for a castle in the Loire Valley.",
+            },
+            follow=True,
+        )
+
         self.assertContains(response, "AW-TEST/CONVERSION")
+        self.assertContains(response, 'lead_type: "service_request"')
+
+    def test_valid_appointment_emits_conversion(self):
+        response = self.client.post(
+            reverse("core:appointment"),
+            {
+                "full_name": "Cara Example",
+                "email": "cara@example.com",
+                "phone": "+33 1 00 00 00 00",
+                "appointment_type": "video",
+                "preferred_date": "2030-06-15",
+                "preferred_time": "10:00",
+                "guest_count": "120",
+                "message": "We are planning a June celebration.",
+            },
+            follow=True,
+        )
+
+        self.assertContains(response, "AW-TEST/CONVERSION")
+        self.assertContains(response, 'lead_type: "appointment"')
+
+    def test_invalid_enquiry_never_emits_a_conversion(self):
+        response = self.client.post(
+            reverse("core:contact"),
+            {
+                "form_type": "enquiry",
+                "enquiry-full_name": "Alice Example",
+                "enquiry-email": "",
+                "enquiry-subject": "",
+                "enquiry-message": "Hello",
+            },
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "AW-TEST/CONVERSION")
+
+        follow_up = self.client.get(reverse("base:home"))
+        self.assertNotContains(follow_up, "AW-TEST/CONVERSION")
+
+
+class CanonicalHostMiddlewareTests(TestCase):
+    @override_settings(
+        SITE_URL="https://www.example.test",
+        DEBUG=False,
+        ALLOWED_HOSTS=["example.test", "www.example.test", "testserver"],
+    )
+    def test_bare_host_redirects_to_canonical_host_and_keeps_path_and_query(self):
+        response = self.client.get(
+            "/destinations/france/?utm_source=test",
+            HTTP_HOST="example.test",
+        )
+
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(
+            response["Location"],
+            "https://www.example.test/destinations/france/?utm_source=test",
+        )
+
+    @override_settings(
+        SITE_URL="https://www.example.test",
+        DEBUG=False,
+        ALLOWED_HOSTS=["example.test", "www.example.test", "testserver"],
+    )
+    def test_canonical_and_unrelated_hosts_are_served_normally(self):
+        for host in ("www.example.test", "testserver"):
+            with self.subTest(host=host):
+                response = self.client.get("/", HTTP_HOST=host)
+                self.assertEqual(response.status_code, 200)
+
+    @override_settings(
+        SITE_URL="https://example.test",
+        DEBUG=False,
+        ALLOWED_HOSTS=["example.test", "www.example.test", "testserver"],
+    )
+    def test_www_redirects_to_bare_host_when_bare_host_is_canonical(self):
+        response = self.client.get("/approach/", HTTP_HOST="www.example.test")
+
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response["Location"], "https://example.test/approach/")
+
+
+class DestinationPageTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        Estate.objects.create(
+            name="French Estate",
+            slug="french-estate",
+            country="FR",
+            region="Loire Valley",
+            description="A French estate.",
+            capacity=120,
+            price_from="7500.00",
+            is_published=True,
+        )
+        Estate.objects.create(
+            name="Italian Estate",
+            slug="italian-estate",
+            country="IT",
+            region="Tuscany",
+            description="An Italian estate.",
+            capacity=90,
+            price_from="6500.00",
+            is_published=True,
+        )
+
+    @override_settings(SITE_URL="https://example.test", NOINDEX=False, DEBUG=False)
+    def test_each_destination_guide_has_canonical_faq_and_breadcrumb_schema(self):
+        for slug in ["france", "italy", "spain", "germany", "portugal"]:
+            with self.subTest(slug=slug):
+                response = self.client.get(
+                    reverse("base:destination-detail", args=[slug])
+                )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(
+                    response,
+                    f'<link rel="canonical" href="https://example.test/destinations/{slug}/" />',
+                )
+                self.assertContains(response, "faq-item")
+                schema_types = {
+                    item.get("@type")
+                    for item in PublicSeoTests.json_ld_objects(response)
+                }
+                self.assertIn("FAQPage", schema_types)
+                self.assertIn("BreadcrumbList", schema_types)
+
+    def test_destination_guide_lists_only_estates_in_that_country(self):
+        response = self.client.get(
+            reverse("base:destination-detail", args=["france"])
+        )
+
+        self.assertContains(response, "French Estate")
+        self.assertNotContains(response, "Italian Estate")
+
+    def test_unknown_destination_returns_404(self):
+        response = self.client.get(
+            reverse("base:destination-detail", args=["atlantis"])
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    @override_settings(SITE_URL="https://example.test", NOINDEX=False, DEBUG=False)
+    def test_home_approach_and_contact_include_visible_faq_schema(self):
+        for name in ["base:home", "base:approach", "core:contact"]:
+            with self.subTest(name=name):
+                response = self.client.get(reverse(name))
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "faq-item")
+                schema_types = {
+                    item.get("@type")
+                    for item in PublicSeoTests.json_ld_objects(response)
+                }
+                self.assertIn("FAQPage", schema_types)
+
+    @override_settings(SITE_URL="https://example.test", NOINDEX=False, DEBUG=False)
+    def test_sitemap_includes_destination_guides(self):
+        response = self.client.get(reverse("sitemap_xml"))
+        root = ET.fromstring(response.content)
+        locations = {
+            node.text
+            for node in root.findall(
+                f".//{{{PublicSeoTests.sitemap_namespace()}}}loc"
+            )
+        }
+
+        for slug in ["france", "italy", "spain", "germany", "portugal"]:
+            with self.subTest(slug=slug):
+                self.assertIn(
+                    f"https://example.test/destinations/{slug}/", locations
+                )
 
 
 class PublicPerformanceTests(TestCase):
@@ -1437,3 +1690,68 @@ class DashboardUserManagementTests(TestCase):
         self.assertContains(response, "An account with this email already exists.")
         self.assertEqual(get_user_model().objects.filter(email="customer@example.com").count(), 1)
 
+
+class SeasonalThemeTests(TestCase):
+    def test_christmas_window_includes_december_and_epiphany(self):
+        self.assertEqual(seasons.season_for_date(date(2026, 12, 1)), seasons.CHRISTMAS)
+        self.assertEqual(seasons.season_for_date(date(2026, 12, 24)), seasons.CHRISTMAS)
+        self.assertEqual(seasons.season_for_date(date(2027, 1, 6)), seasons.CHRISTMAS)
+        self.assertEqual(seasons.season_for_date(date(2027, 1, 7)), "")
+
+    def test_easter_algorithm_matches_known_dates(self):
+        self.assertEqual(seasons.easter_sunday(2024), date(2024, 3, 31))
+        self.assertEqual(seasons.easter_sunday(2025), date(2025, 4, 20))
+        self.assertEqual(seasons.easter_sunday(2026), date(2026, 4, 5))
+
+    def test_easter_window_runs_from_palm_sunday_to_easter_monday(self):
+        self.assertEqual(seasons.season_for_date(date(2026, 3, 28)), "")
+        self.assertEqual(seasons.season_for_date(date(2026, 3, 29)), seasons.EASTER)
+        self.assertEqual(seasons.season_for_date(date(2026, 4, 5)), seasons.EASTER)
+        self.assertEqual(seasons.season_for_date(date(2026, 4, 6)), seasons.EASTER)
+        self.assertEqual(seasons.season_for_date(date(2026, 4, 7)), "")
+
+    def test_summer_is_not_seasonal(self):
+        self.assertEqual(seasons.season_for_date(date(2026, 7, 15)), "")
+
+    @override_settings(SEASONAL_THEME="auto")
+    def test_auto_mode_infers_the_season_from_the_date(self):
+        self.assertEqual(
+            seasons.current_season(date(2026, 12, 24)), seasons.CHRISTMAS
+        )
+        self.assertEqual(
+            seasons.current_season(date(2026, 4, 3)), seasons.EASTER
+        )
+        self.assertEqual(seasons.current_season(date(2026, 7, 15)), "")
+
+    @override_settings(SEASONAL_THEME="easter")
+    def test_override_can_force_a_theme(self):
+        self.assertEqual(seasons.current_season(), seasons.EASTER)
+
+    @override_settings(SEASONAL_THEME="off")
+    def test_override_can_disable_seasonal_styling(self):
+        self.assertEqual(seasons.current_season(), "")
+
+    @override_settings(SEASONAL_THEME="christmas")
+    def test_christmas_theme_adds_santa_hat_and_page_class(self):
+        response = self.client.get(reverse("base:home"))
+
+        self.assertContains(response, "season season-christmas")
+        self.assertContains(response, "season-logo-decoration--christmas")
+        self.assertContains(response, "season-decor--christmas")
+
+    @override_settings(SEASONAL_THEME="easter")
+    def test_easter_theme_adds_egg_and_page_class(self):
+        response = self.client.get(reverse("base:home"))
+
+        self.assertContains(response, "season season-easter")
+        self.assertContains(response, "season-logo-decoration--easter")
+        self.assertContains(response, "season-decor--easter")
+
+    @override_settings(SEASONAL_THEME="off")
+    def test_disabled_theme_renders_no_seasonal_markup(self):
+        response = self.client.get(reverse("base:home"))
+
+        self.assertNotContains(response, "season-christmas")
+        self.assertNotContains(response, "season-easter")
+        self.assertNotContains(response, "season-logo-decoration")
+        self.assertNotContains(response, "season-decor")

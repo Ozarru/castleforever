@@ -1,0 +1,35 @@
+{% load i18n %}
+{% if faqs %}
+<style>
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary { list-style: none; }
+  .faq-item[open] .faq-plus { transform: rotate(45deg); }
+</style>
+
+<section id="faq" class="bg-white border-t border-[#e8e4d9] py-16 md:py-20">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10 grid lg:grid-cols-[.8fr_1.2fr] gap-12 lg:gap-20">
+    <div>
+      <p class="eyebrow text-gold mb-4">{% trans "Frequently asked questions" %}</p>
+      <h2 class="font-display text-5xl md:text-7xl leading-[1.05]">
+        {% trans "Answers before you ask." %}
+      </h2>
+      <p class="mt-6 text-sm leading-7 text-ink/60 max-w-sm">
+        {% blocktrans trimmed %}The practical questions couples ask us most often
+        about destinations, dates and planning a castle celebration.{% endblocktrans %}
+      </p>
+    </div>
+
+    <div class="border-t border-forest/10">
+      {% for question, answer in faqs %}
+        <details class="faq-item border-b border-forest/10 py-6">
+          <summary class="flex justify-between items-start gap-6 cursor-pointer">
+            <span class="font-display text-xl md:text-2xl leading-snug">{{ question }}</span>
+            <span class="faq-plus text-gold text-2xl leading-none transition-transform" aria-hidden="true">+</span>
+          </summary>
+          <p class="mt-4 text-sm leading-7 text-ink/60 max-w-2xl">{{ answer }}</p>
+        </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
